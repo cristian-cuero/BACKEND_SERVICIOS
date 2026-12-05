@@ -1,24 +1,20 @@
-const {
-  getIglesiasSql,
-} = require("../../database/repositories/Iglesias/iglesias.Repositories");
+const { obtenerIglesias } = require("../../services/catalogos/iglesias.service");
 const { validarTenant } = require("../../helpers/requestValidator");
 
 async function getIglesias(req, reply) {
   try {
     const parametros = req.query;
-    const tenant = req.tenant; // Obtener tenant del request
+    const tenant = req.tenant;
 
-    // validamos que sea un tenant valido
     if (!validarTenant(reply, tenant)) {
       return;
     }
-    const datos = await getIglesiasSql(tenant.subdominio, parametros);
-    console.log('Datos recibidos de BD:', datos);
+
+    const datos = await obtenerIglesias(tenant.subdominio, parametros);
 
     const datosFormateados = datos.map((item) => ({
-      // Intentamos acceder tanto en mayúsculas como en minúsculas por si acaso
-      IDIGLESIA: item.idiglesia ,
-      IGLESIA: `${((item.IGLESIA || item.iglesia) || "").trim()} - ${((item.CIUDAD || item.ciudad) || "").trim()}`,
+      IDIGLESIA: item.idiglesia,
+      IGLESIA: `${(item.iglesia || "").trim()} - ${(item.ciudad || "").trim()}`,
     }));
 
     reply.status(200).send(datosFormateados);
