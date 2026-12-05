@@ -1,6 +1,4 @@
-const {
-  getTipoServicioSql,
-} = require("../../database/repositories/TipoServicio/tiposervicio.Repositories");
+const { obtenerTiposServicio } = require("../../services/catalogos/tiposervicio.service");
 const { validarTenant } = require("../../helpers/requestValidator");
 
 async function getTipoServicio(req, reply) {
@@ -11,8 +9,8 @@ async function getTipoServicio(req, reply) {
     if (!validarTenant(reply, tenant)) {
       return;
     }
-    const datos = await getTipoServicioSql(tenant.subdominio, parametros);
 
+    const datos = await obtenerTiposServicio(tenant.subdominio, parametros);
     reply.status(200).send(datos);
   } catch (error) {
     reply.status(400).send(error);
