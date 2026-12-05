@@ -1,22 +1,19 @@
-const {
-  getParentescoSql,
-} = require("../../database/repositories/Parentesco/parentesco.Repositories");
+const { obtenerParentescos } = require("../../services/catalogos/parentesco.service");
 const { validarTenant } = require("../../helpers/requestValidator");
 
 async function getParentesco(req, reply) {
   try {
-    const parametros = req.query;
-    const tenant = req.tenant; // Obtener tenant del request
+    const tenant = req.tenant;
 
-    // validamos que sea un tenant valido
     if (!validarTenant(reply, tenant)) {
       return;
     }
-    const datos = await getParentescoSql(tenant.subdominio, parametros);
 
-    reply.status(200).send(datos);
+    const datos = await obtenerParentescos(tenant.subdominio, req.query);
+    return reply.status(200).send(datos);
   } catch (error) {
-     reply.status(400).send(error);
+    req.log.error({ err: error, tenant: req.tenant?.subdominio }, "Error consultando parentescos");
+    return reply.status(400).send(error);
   }
 }
 

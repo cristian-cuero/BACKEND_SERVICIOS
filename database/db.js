@@ -1,16 +1,16 @@
-const pool = require("./config"); // Importa la conexión desde db.js
+const pool = require("./config");
 
 const dbConnections = async () => {
-  pool.get((err, db) => {
-    if (err) {
-      console.error("❌ Error al conectar con la BD:", err);
-      return;
-    }
+  return new Promise((resolve, reject) => {
+    pool.get((err, db) => {
+      if (err) {
+        return reject(err);
+      }
 
-    console.log("✅ Conexión exitosa a la base de datos");
-
-    // Cierra la conexión después de probarla
-    db.detach();
+      db.detach();
+      console.log("✅ Conexión exitosa a la base de datos");
+      resolve();
+    });
   });
 };
 
@@ -30,5 +30,6 @@ function finalizarTransaccion(transaction, db, errorFlag, resolve, reject, inser
 }
 
 module.exports = {
-   dbConnections,finalizarTransaccion
-}
+  dbConnections,
+  finalizarTransaccion,
+};

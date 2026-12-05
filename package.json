@@ -8,6 +8,7 @@
     "fastify": "^5.8.5",
     "iconv-lite": "^0.7.3",
     "jsonwebtoken": "^9.0.3",
-    "node-firebird": "^2.3.0"
+    "node-firebird": "^2.3.0",
+    "@cristian_cuero/firebird-orm": "^0.1.0"
   }
 }
