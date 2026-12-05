@@ -1,17 +1,11 @@
 const { getTenantModels } = require("../../database/orm/TenantDatabaseManager");
+const { construirFiltros } = require("../../helpers/queryValidator");
 
-const FILTROS_PERMITIDOS = new Set(["IDPARENTESCO", "PARENTESCO"]);
+const FILTROS_PERMITIDOS = ["IDPARENTESCO", "PARENTESCO"];
 
 async function obtenerParentescos(subdominio, parametros = {}) {
+  const where = construirFiltros(parametros, FILTROS_PERMITIDOS);
   const { Parentesco } = await getTenantModels(subdominio);
-  const where = {};
-
-  for (const [campo, valor] of Object.entries(parametros)) {
-    if (FILTROS_PERMITIDOS.has(campo) && valor !== undefined && valor !== null) {
-      const atributo = campo.toLowerCase();
-      where[atributo] = valor;
-    }
-  }
 
   return Parentesco.findAll({
     where,
