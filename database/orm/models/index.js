@@ -5,6 +5,7 @@ function registrarModelos(sequelize) {
 
   return {
     Parentesco,
+    queryableFields: definirParentesco.queryableFields,
   };
 }
 

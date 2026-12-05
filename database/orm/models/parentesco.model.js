@@ -1,5 +1,9 @@
 const { DataTypes } = require("@cristian_cuero/firebird-orm");
 
+// Metadata de consulta: se mantiene junto a la definición del modelo,
+// sin depender de propiedades personalizadas en el objeto del ORM.
+const queryableFields = ["idparentesco", "parentesco"];
+
 function definirParentesco(sequelize) {
   const Parentesco = sequelize.define(
     "Parentesco",
@@ -39,9 +43,6 @@ function definirParentesco(sequelize) {
     }
   );
 
-  // Solo estos atributos se pueden usar como filtros en consultas.
-  Parentesco.queryableFields = ["idparentesco", "parentesco"];
-
   // CAMBIARPOR referencia IDPARENTESCO en la misma tabla.
   // La asociación queda registrada; no se usa eager loading todavía porque
   // la versión 0.1.0 del ORM no genera alias SQL para self-joins.
@@ -59,5 +60,7 @@ function definirParentesco(sequelize) {
 
   return Parentesco;
 }
+
+definirParentesco.queryableFields = queryableFields;
 
 module.exports = definirParentesco;
