@@ -1,24 +1,22 @@
-const { sede } = require("../../config/paths");
-const {
-  getSedesSql,
-} = require("../../database/repositories/Sedes/sedes.repositories");
+const { obtenerSedes } = require("../../services/catalogos/sedes.service");
 const { validarTenant } = require("../../helpers/requestValidator");
 
 async function getSedes(req, reply) {
   try {
-    const parametros = req.query;
-    const tenant = req.tenant; // Obtener tenant del request
+    const tenant = req.tenant;
 
     if (!validarTenant(reply, tenant)) {
       return;
     }
 
-    const sedes = await getSedesSql(tenant.subdominio, parametros);
-
-    reply.status(200).send(sedes);
+    const sedes = await obtenerSedes(tenant.subdominio, req.query);
+    return reply.status(200).send(sedes);
   } catch (error) {
-
-     reply.status(400).send(error);
+    req.log.error(
+      { err: error, tenant: req.tenant?.subdominio },
+      "Error consultando sedes"
+    );
+    return reply.status(error.statusCode || 400).send(error);
   }
 }
 
