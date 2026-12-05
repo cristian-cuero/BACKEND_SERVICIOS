@@ -1,6 +1,4 @@
-const {
-  getAsesoresSql,
-} = require("../../database/repositories/Asesores/asesores.Repositories");
+const { obtenerAsesores } = require("../../services/catalogos/asesores.service");
 const { validarTenant } = require("../../helpers/requestValidator");
 
 async function getAsesores(req, reply) {
@@ -11,17 +9,17 @@ async function getAsesores(req, reply) {
     if (!validarTenant(reply, tenant)) {
       return;
     }
-    const datos = await getAsesoresSql(tenant.subdominio, parametros);
+
+    const datos = await obtenerAsesores(tenant.subdominio, parametros);
 
     const datosFormateados = datos.map((item) => {
-        // Obtenemos los valores intentando acceder a varias llaves posibles
-        const apellidos = (item.APELLIDOS || item.apellidos || "");
-        const nombres = (item.NOMBRES || item.nombres || "");
+      const apellidos = item.APELLIDOS || item.apellidos || "";
+      const nombres = item.NOMBRES || item.nombres || "";
 
-        return {
-            IDPERSONA: item.IDPERSONA || item.idpersona || null,
-            NOMBRE_COMPLETO: `${apellidos.trim()} ${nombres.trim()}`
-        };
+      return {
+        IDPERSONA: item.IDPERSONA || item.idpersona || null,
+        NOMBRE_COMPLETO: `${apellidos.trim()} ${nombres.trim()}`,
+      };
     });
 
     reply.status(200).send(datosFormateados);

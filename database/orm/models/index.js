@@ -10,6 +10,7 @@ function registrarModelos(sequelize) {
   const Iglesias = definirIglesias(sequelize);
 
   return {
+    sequelize,
     Parentesco,
     Sedes,
     TipoServicio,
