@@ -1,9 +1,5 @@
 const { DataTypes } = require("@cristian_cuero/firebird-orm");
 
-// Metadata de consulta: se mantiene junto a la definición del modelo,
-// sin depender de propiedades personalizadas en el objeto del ORM.
-const queryableFields = ["idparentesco", "parentesco"];
-
 function definirParentesco(sequelize) {
   const Parentesco = sequelize.define(
     "Parentesco",
@@ -60,7 +56,5 @@ function definirParentesco(sequelize) {
 
   return Parentesco;
 }
-
-definirParentesco.queryableFields = queryableFields;
 
 module.exports = definirParentesco;
