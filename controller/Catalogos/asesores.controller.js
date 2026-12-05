@@ -19,6 +19,7 @@ async function getAsesores(req, reply) {
         const nombres = (item.NOMBRES || item.nombres || "");
 
         return {
+            IDPERSONA: item.IDPERSONA || item.idpersona || null,
             NOMBRE_COMPLETO: `${apellidos.trim()} ${nombres.trim()}`
         };
     });

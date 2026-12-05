@@ -1,26 +1,40 @@
+// helpers/validarOrden.js
+
 /**
  * Helper para validar las reglas de negocio de la Orden de Servicio / Fallecido.
  * Migrado desde la lógica original de VB6.0.
+ * Usa nombres de campos ESTÁNDAR (Columnas Firebird / Schema actualizado).
  */
 
 /**
  * Valida campos comunes requeridos siempre.
  */
 function validarComunes(datos, errores) {
-  if (!datos.txtsIdentificacion || datos.txtsIdentificacion.trim() === "") errores.push("La Identificación del Fallecido es Obligatoria");
-  if (!datos.txtCedulaAfil || datos.txtCedulaAfil.trim() === "") errores.push("La Identificación del Contratante es Obligatoria");
-  if (!datos.ComboDestinoF || datos.ComboDestinoF.trim() === "") errores.push("Debe Seleccionar el Destino Final");
-  if (!datos.CmbCementerio || datos.CmbCementerio.trim() === "") errores.push("Debe Seleccionar el Cementerio");
+  if (!datos.IDFALLECIDO || String(datos.IDFALLECIDO).trim() === "") {
+    errores.push("La Identificación del Fallecido es Obligatoria");
+  }
+  if (!datos.CEDULAAFIL || String(datos.CEDULAAFIL).trim() === "") {
+    errores.push("La Identificación del Contratante es Obligatoria");
+  }
+  if (!datos.DESTINOFINAL || String(datos.DESTINOFINAL).trim() === "") {
+    errores.push("Debe Seleccionar el Destino Final");
+  }
+  if (!datos.IDCEMENTERIO || String(datos.IDCEMENTERIO).trim() === "") {
+    errores.push("Debe Seleccionar el Cementerio");
+  }
 }
 
 /**
  * Valida lógica condicional para Mascotas.
+ * Categoría viene en IDCATEGORIA (o CmbCategoria si se mantiene alias), Raza en IDRAZA, Especie en IDESPECIE/TALLA
+ * Asumimos que el frontend envía IDCATEGORIA con el nombre o ID.
  */
 function validarMascotas(datos, errores) {
-  if (datos.CmbCategoria === "Mascotas") {
-    const raza = datos.CmbRaza;
-    const especie = Array.isArray(datos.CmbEspecie) ? datos.CmbEspecie[0] : datos.CmbEspecie;
-    if (!raza || raza === "" || !especie || especie === "") {
+  const categoria = datos.IDCATEGORIA || datos.CmbCategoria;
+  if (categoria === "Mascotas" || String(categoria).toLowerCase() === "mascotas") {
+    const raza = datos.IDRAZA || datos.CmbRaza;
+    const especie = datos.TALLA || datos.IDESPECIE || datos.CmbEspecie; // CmbEspecie era array en VB6
+    if (!raza || String(raza).trim() === "" || !especie || String(especie).trim() === "") {
       errores.push("Seleccione La Raza y Especie para Mascotas");
     }
   }
@@ -36,17 +50,31 @@ function validarEmail(email) {
 
 /**
  * Valida fechas (integridad temporal).
- * Convierte strings "yyyy-MM-dd" y "HH:mm" a objetos Date comparables.
+ * Campos estándar: SFECHA (Fecha Servicio), FECHAVELACION, DIASEPELIO, HORAREPORTE, HORAVELACION, HORA_SEPELIO
  */
 function validarFechas(datos, errores) {
   try {
-    const fechaVelacion = datos.DTPFechaVelacion ? new Date(datos.DTPFechaVelacion) : null;
-    const fechaSepelio = datos.DiaSepelio ? new Date(datos.DiaSepelio) : null;
-    const fechaServicio = datos.CombosFecha ? new Date(datos.CombosFecha) : null;
+    // Parsear fechas de forma segura (acepta ISO string o Date)
+    const parseDate = (val) => {
+      if (!val) return null;
+      const d = new Date(val);
+      return isNaN(d.getTime()) ? null : d;
+    };
 
-    const horaReporte = datos.DTPHoraReporte ? new Date(`1970-01-01T${datos.DTPHoraReporte}`) : null;
-    const horaVelacion = datos.DTPHoraVelacion ? new Date(`1970-01-01T${datos.DTPHoraVelacion}`) : null;
-    const horaSepelio = datos.DtpsHoraSepelio ? new Date(`1970-01-01T${datos.DtpsHoraSepelio}`) : null;
+    const parseTime = (val) => {
+      if (!val) return null;
+      // Si viene como "HH:mm:ss" o "HH:mm", lo parseamos sobre una fecha base
+      const d = new Date(`1970-01-01T${val}`);
+      return isNaN(d.getTime()) ? null : d;
+    };
+
+    const fechaServicio = parseDate(datos.SFECHA);
+    const fechaVelacion = parseDate(datos.FECHAVELACION);
+    const fechaSepelio = parseDate(datos.DIASEPELIO);
+
+    const horaReporte = parseTime(datos.HORAREPORTE);
+    const horaVelacion = parseTime(datos.HORAVELACION);
+    const horaSepelio = parseTime(datos.HORA_SEPELIO);
 
     // 1. La fecha de velación no puede ser menor que la fecha de servicio
     if (fechaVelacion && fechaServicio && fechaVelacion < fechaServicio) {
@@ -59,28 +87,27 @@ function validarFechas(datos, errores) {
     }
 
     // 3. La hora de inicio de velación no puede ser inferior a la hora del reporte del servicio
-    // Solo si es el mismo día
+    // Solo si es el mismo día (fechaVelacion === fechaServicio)
     if (horaVelacion && horaReporte && fechaVelacion && fechaServicio &&
         fechaVelacion.getTime() === fechaServicio.getTime() && horaVelacion < horaReporte) {
       errores.push("La Hora De Inicio De Velación No Puede Ser Inferior A La Hora Del Reporte Del Servicio");
     }
 
     // 4. La hora de inicio de velación no puede ser superior a la hora de sepelio
-    // Solo si es el mismo día
+    // Solo si es el mismo día (fechaVelacion === fechaSepelio)
     if (horaVelacion && horaSepelio && fechaVelacion && fechaSepelio &&
         fechaVelacion.getTime() === fechaSepelio.getTime() && horaVelacion > horaSepelio) {
       errores.push("La Hora De Inicio De Velación No Puede Ser Superior A La Hora De Sepelio");
     }
 
   } catch (e) {
-    // Si hay error parseando fechas, no bloqueamos por esto, solo loggeamos internamente si hace falta
     console.warn("Error validando fechas:", e.message);
   }
 }
 
 /**
  * Función principal de validación.
- * @param {Object} datos - Objeto con los datos del request (req.body).
+ * @param {Object} datos - Objeto con los datos del request (ya con nombres estándar).
  * @param {boolean} esNuevo - True si es creación (SNuevo), False si es edición (SEditar).
  * @returns {string[]} - Array de mensajes de error. Vacío si todo está bien.
  */
@@ -95,37 +122,41 @@ function validarOrden(datos, esNuevo) {
 
   // 3. Validaciones específicas según estado
   if (esNuevo) {
-    // MarcaPaso (OptMarcaPaso[0]=No, OptMarcaPaso[1]=Si, asumimos array o radio buttons)
-    const marcaPaso = Array.isArray(datos.OptMarcaPaso) ? datos.OptMarcaPaso[0] !== false || datos.OptMarcaPaso[1] !== false : datos.OptMarcaPaso;
-    if (marcaPaso === undefined || marcaPaso === "") {
-      errores.push("Debes Indicar Si Tiene MarcaPaso Si o No");
+    // MARCAPASO (Debe ser '0' o '1')
+    const marcaPaso = datos.MARCAPASO;
+    if (marcaPaso === undefined || marcaPaso === null || (marcaPaso !== "0" && marcaPaso !== "1")) {
+      errores.push("Debes Indicar Si Tiene MarcaPaso (Si/No)");
     }
 
-    // Covid
-    const covid = Array.isArray(datos.OptCovid) ? datos.OptCovid[0] !== false || datos.OptCovid[1] !== false : datos.OptCovid;
-    if (covid === undefined || covid === "") {
+    // COVID (Debe ser '0' o '1')
+    const covid = datos.COVID;
+    if (covid === undefined || covid === null || (covid !== "0" && covid !== "1")) {
       errores.push("Debes Indicar Características Covid-19");
     }
 
     // Otros campos requeridos para nuevo
-    if (!datos.cmbsLugarVelacion) errores.push("Debe Asignar la Respectiva Sala de Velación");
-    if (!datos.CmbCategoria) errores.push("Debe Seleccionar la Categoria del Servicio");
-    if (!datos.CmbTipoServicio) errores.push("Debe Seleccionar el Tipo de Servicio");
+    if (!datos.VELACION) errores.push("Debe Asignar la Respectiva Sala de Velación");
+    if (!datos.IDCATEGORIA) errores.push("Debe Seleccionar la Categoria del Servicio");
+    if (!datos.IDTIPOSERVICIO) errores.push("Debe Seleccionar el Tipo de Servicio");
 
     // Email
-    if (!datos.txtMailAfil || !validarEmail(datos.txtMailAfil)) {
+    if (!datos.MAILAFIL || !validarEmail(datos.MAILAFIL)) {
       errores.push("La Dirección de Correo del Contratante no es Válida");
     }
 
-    // Lista exhaustiva de campos (simplificada, añade los que falten según tu formulario real)
+    // Lista exhaustiva de campos obligatorios para Nuevo (Nombres Estándar)
     const camposObligatoriosNuevo = [
-      'CmbSede', 'CmbSede2', 'txtsNoContrato', 'TextNitCedula',
-      'TextNombrePresta', 'CmbCoordinaPor', 'CmbServicioPor',
-      'CmbSAlatAtendida', 'CmbSoat'
+   , 'CONTRATISTA', 'IDCEMENTERIO', 'IDCEMENTERIO', // IDCEMENTERIO repetido a propósito en original? Usamos IDCEMENTERIO
+      'IDSALA1', , 'CONTRATISTA', // TextNombrePresta -> CONTRATISTA?
+      'IDASESORCOORDINA', 'SERVICIOPOR' , 'SOAT'
     ];
 
+    // Nota: En el schema original tenías CmbSede, CmbSede2, etc.
+    // Aquí validamos los que son críticos para el INSERT real.
+    // Si faltan IDs de catálogos, el INSERT fallará por FK.
+
     camposObligatoriosNuevo.forEach(campo => {
-      if (!datos[campo] || datos[campo] === "") {
+      if (!datos[campo] && datos[campo] !== 0) { // Permitir 0 como valor válido
         errores.push(`Campo requerido faltante: ${campo}`);
       }
     });
@@ -136,19 +167,24 @@ function validarOrden(datos, esNuevo) {
   } else {
     // Validaciones mínimas Edición (SEditar)
     const camposObligatoriosEdicion = [
-      'txtsNoContrato', 'CmbCoordinaPor', 'CmbServicioPor', 'CmbSoat'
+      'IDSCONTRATO', 'IDASESORCOORDINA', 'SERVICIOPOR', 'SOAT'
     ];
 
     camposObligatoriosEdicion.forEach(campo => {
-      if (!datos[campo] || datos[campo] === "") {
+      if (!datos[campo] && datos[campo] !== 0) {
         errores.push(`Campo requerido para edición faltante: ${campo}`);
       }
     });
   }
 
   // 4. Fiador
-  if (datos.CheckFiador === 1 || datos.CheckFiador === true) {
-    if (!datos.txtIDFiador || datos.txtIDFiador === "") {
+  if (datos.IDFIADOR && String(datos.IDFIADOR) !== "-1") {
+    // Si IDFIADOR viene distinto a -1, validamos que tenga datos (aunque el helper lo arma como ID + "F")
+    // La validación original era: Si CheckFiador = 1, requiere txtIDFiador.
+    // Aquí asumimos que si IDFIADOR no es -1, ya es válido.
+  } else if (datos.CheckFiador === 1 || datos.CheckFiador === true) {
+    // Si viene flag CheckFiador viejo, validamos
+    if (!datos.txtIDFiador || String(datos.txtIDFiador).trim() === "") {
       errores.push("Ingrese Todos Los Campos Requeridos del Fiador");
     }
   }

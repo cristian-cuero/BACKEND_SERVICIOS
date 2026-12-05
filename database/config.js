@@ -10,7 +10,7 @@ const options = {
     lowercase_keys: true,  // Convierte claves a minúsculas en los resultados
     role: null,           // Si usas roles en Firebird, agrégalo aquí
     pageSize: 4096 ,       // Tamaño de página (puede variar según tu configuración)
-    charset: 'WIN1252' // 👈 Aquí se especifica el charset
+    encoding: "NONE",   // en vez de charset
     
 };
 

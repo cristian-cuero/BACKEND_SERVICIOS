@@ -3,10 +3,8 @@ const {
   loadFallecidosByParam,
   loadPrestacionQuery,
 } = require("../database/repositories/Fallecidos/fallecidos.repositories");
-const { insertarOrdenServicio } = require("../database/repositories/OrdenServicio/ordenServicio.repositories");
 const { validarTenant } = require("../helpers/requestValidator");
-const { validarOrden } = require("../helpers/validarOrden");
-const { preprocesarOrden } = require("../helpers/preprocesarOrden");
+const { crearOrden } = require("../services/ordenServicio.service");
 
 async function loadServices(req, reply) {
   try {
@@ -35,7 +33,7 @@ async function loadServices(req, reply) {
       });
     }
 
-    // 🔥 Llamar a la función loadFallecidos con el subdominio del tenant y las fecha   carglo los fallecidos
+    // Llamar a la función loadFallecidos con el subdominio del tenant y las fecha   carglo los fallecidos
     const services = await loadFallecidos(tenant.subdominio, desde, hasta); // Llamar a la función loadFallecidos con el pool dinámico
     return reply.status(200).send(services);
   } catch (error) {
@@ -94,25 +92,19 @@ async function createOrdenServicio(req, reply) {
     // 1. Validar tenant
     if (!validarTenant(reply, tenant)) return;
 
-    // 2. Validaciones de negocio (Helper)
-    const errores = validarOrden(datosOrden, datosOrden.SNuevo);
-    if (errores.length > 0) {
-      return reply.status(400).send({ message: "Errores de validación", errores });
-    }
-
-    // 2.1 Preprocesar datos
-    const datosProcesados = preprocesarOrden(datosOrden);
-
-    // 3. Llamar al repositorio transaccional
-    const resultado = await insertarOrdenServicio(tenant.subdominio, datosProcesados);
+    // 2. Llamar al servicio de negocio
+    const resultado = await crearOrden(tenant, datosOrden);
 
     return reply.status(201).send({
       message: "Orden creada con éxito",
       resultado
     });
   } catch (error) {
+    if (error.status) {
+      return reply.status(error.status).send({ message: error.message, errores: error.errores });
+    }
     req.log.error(error);
-    return reply.status(400).send({ message: "Error al guardar la orden", error: error.message });
+    return reply.status(500).send({ message: "Error al guardar la orden", error: error.message });
   }
 }
 

@@ -13,7 +13,7 @@ function createPool(cfg) {
     ...cfg,
     user: "SYSDBA",
     password: "masterkey",
-    charset: "WIN1252",
+    encoding: "NONE",   // en vez de charset
     lowercase_keys: true,
   });
 }

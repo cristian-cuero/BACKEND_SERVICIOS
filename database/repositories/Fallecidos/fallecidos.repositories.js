@@ -1,4 +1,4 @@
-const { normalizeRow } = require("../../../helpers/normalizeUTF8");
+const { decodificarResultados } = require("../../../helpers/dbDecoder");
 const { ejecutarConsulta } = require("../../PoolConsulta");
 
 // ============ CONSULTAS EXISTENTES ============
@@ -11,29 +11,31 @@ const loadFallecidos = async (db, desde, hasta) => {
     [desde, hasta]
   );
 
-  return normalizeRow(fallecidos);
+  return decodificarResultados(fallecidos);
 };
 
 // Consultar fallecido por parámetro
 const loadFallecidosByParam = async (db, dato, parametro) => {
-  return ejecutarConsulta(
+  const fallecido = await ejecutarConsulta(
     db,
     "SELECT * FROM SP_CONSULTAR_FALLECIDO(?, ?)",
     [dato, parametro]
   );
+  return decodificarResultados(fallecido);
 };
 
 // Consultar prestación
 const loadPrestacionQuery = async (db, dato) => {
-  return ejecutarConsulta(
+  const prestacion = await ejecutarConsulta(
     db,
     "SELECT * FROM SP_CONSULTAR_PRESTACION(?)",
     [dato]
   );
+  return decodificarResultados(prestacion);
 };
 
 module.exports = {
   loadFallecidos,
   loadFallecidosByParam,
-  loadPrestacionQuery
+  loadPrestacionQuery,
 };
