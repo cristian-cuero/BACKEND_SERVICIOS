@@ -39,6 +39,9 @@ function definirParentesco(sequelize) {
     }
   );
 
+  // Solo estos atributos se pueden usar como filtros en consultas.
+  Parentesco.queryableFields = ["idparentesco", "parentesco"];
+
   // CAMBIARPOR referencia IDPARENTESCO en la misma tabla.
   // La asociación queda registrada; no se usa eager loading todavía porque
   // la versión 0.1.0 del ORM no genera alias SQL para self-joins.
