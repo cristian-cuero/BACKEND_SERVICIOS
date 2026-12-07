@@ -1,7 +1,5 @@
-const {
-  getCarrozasSql,
-} = require("../../database/repositories/Carrozas/carrozas.Repositories");
 const { validarTenant } = require("../../helpers/requestValidator");
+const { getCarrozas: getCarrozasService } = require("../../services/catalogos/carrozas.service");
 
 async function getCarrozas(req, reply) {
   try {
@@ -11,14 +9,12 @@ async function getCarrozas(req, reply) {
     if (!validarTenant(reply, tenant)) {
       return;
     }
-    const datos = await getCarrozasSql(tenant.subdominio, parametros);
 
+    const datos = await getCarrozasService(tenant.subdominio, parametros);
     reply.status(200).send(datos);
   } catch (error) {
-    reply.status(400).send(error);
+    reply.status(error.statusCode || 500).send(error);
   }
 }
 
-module.exports = {
-  getCarrozas,
-};
+module.exports = { getCarrozas };
