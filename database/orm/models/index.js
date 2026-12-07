@@ -7,6 +7,7 @@ const definirDepartamentos = require("./departamentos.model");
 const definirCiudad = require("./municipios.model");
 const definirCategorias = require("./categorias.model");
 const definirConvenios = require("./convenios.model");
+const definirEstadoServicio = require("./estadosservicio.model");
 
 function registrarModelos(sequelize) {
   const Parentesco = definirParentesco(sequelize);
@@ -18,6 +19,7 @@ function registrarModelos(sequelize) {
   const Ciudad = definirCiudad(sequelize);
   const Categorias = definirCategorias(sequelize);
   const Convenios = definirConvenios(sequelize);
+  const EstadoServicio = definirEstadoServicio(sequelize);
 
   return {
     sequelize,
@@ -30,6 +32,7 @@ function registrarModelos(sequelize) {
     Ciudad,
     Categorias,
     Convenios,
+    EstadoServicio,
   };
 }
 
