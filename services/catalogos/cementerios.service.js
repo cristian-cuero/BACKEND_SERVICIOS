@@ -12,11 +12,20 @@ async function getCementerios(subdominio, parametros = {}) {
 }
 
 async function getCiudadesCementerio(subdominio) {
-  const { sequelize } = await getTenantModels(subdominio);
+  const { Cementerios } = await getTenantModels(subdominio);
 
-  return sequelize.queryRaw(
-    "SELECT DISTINCT UPPER(CIUDAD) AS CIUDAD FROM TBLCEMENTERIOS ORDER BY CIUDAD"
+  const cementerios = await Cementerios.findAll({
+    attributes: ["ciudad"],
+    order: [["ciudad", "ASC"]],
+  });
+
+  const ciudades = new Set(
+    cementerios.map(({ ciudad }) =>
+      ciudad === null || ciudad === undefined ? null : String(ciudad).toUpperCase()
+    )
   );
+
+  return Array.from(ciudades, (ciudad) => ({ CIUDAD: ciudad }));
 }
 
 module.exports = {
