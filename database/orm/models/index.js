@@ -2,9 +2,10 @@ const definirParentesco = require("./parentesco.model");
 const definirSedes = require("./sedes.model");
 const definirTipoServicio = require("./tiposervicio.model");
 const definirIglesias = require("./iglesias.model");
-const  definirTipoIdentificacion  = require("./tipoidentificacion.model");
-const definirDepartamentos = require("./departamentos.model");  
+const definirTipoIdentificacion = require("./tipoidentificacion.model");
+const definirDepartamentos = require("./departamentos.model");
 const definirCiudad = require("./municipios.model");
+const definirCategorias = require("./categorias.model");
 
 function registrarModelos(sequelize) {
   const Parentesco = definirParentesco(sequelize);
@@ -12,8 +13,10 @@ function registrarModelos(sequelize) {
   const TipoServicio = definirTipoServicio(sequelize);
   const Iglesias = definirIglesias(sequelize);
   const tipoidentificacion = definirTipoIdentificacion(sequelize);
-  const Departamentos = definirDepartamentos(sequelize);  
+  const Departamentos = definirDepartamentos(sequelize);
   const Ciudad = definirCiudad(sequelize);
+  const Categorias = definirCategorias(sequelize);
+
   return {
     sequelize,
     Parentesco,
@@ -22,7 +25,8 @@ function registrarModelos(sequelize) {
     Iglesias,
     tipoidentificacion,
     Departamentos,
-    Ciudad
+    Ciudad,
+    Categorias,
   };
 }
 

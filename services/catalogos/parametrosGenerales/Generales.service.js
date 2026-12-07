@@ -1,5 +1,5 @@
-const { getTenantModels } = require("../../database/orm/TenantDatabaseManager");
-const { construirFiltros } = require("../../helpers/queryValidator");
+const { getTenantModels } = require("../../../database/orm/TenantDatabaseManager");
+const { construirFiltros } = require("../../../helpers/queryValidator");
 
 // Las columnas de los filtros son identificadores SQL, no valores.
 // Se validan antes de interpolarlas; los valores siempre viajan parametrizados.
@@ -49,7 +49,13 @@ async function getEstadoServicio(subdominio, parametros = {}) {
 }
 
 async function getCategorias(subdominio, parametros = {}) {
-  return consultarCatalogoRaw(subdominio, parametros, "TBLCATEGORIAS", "CATEGORIA ASC");
+  const { Categorias } = await getTenantModels(subdominio);
+  const where = construirFiltros(parametros, Categorias);
+
+  return Categorias.findAll({
+    where,
+    order: [["categoria", "ASC"]],
+  });
 }
 
 async function getTipoServicio(subdominio, parametros = {}) {
