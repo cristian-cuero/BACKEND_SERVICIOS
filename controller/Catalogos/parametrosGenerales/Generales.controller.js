@@ -1,77 +1,36 @@
 const { validarTenant } = require("../../../helpers/requestValidator");
 const {
-    getConvenios,
-    getEstadoServicio,
-    getCategorias,
-    getTipoServicio,
-    getDepartamentos,
-    getAuxilios,
-    getCategoriasGrupo
-} = require("../../../database/repositories/catalogos/generaleRepository");
+  getConvenios,
+  getEstadoServicio,
+  getCategorias,
+  getTipoServicio,
+  getDepartamentos,
+  getAuxilios,
+  getCategoriasGrupo,
+} = require("../../../services/catalogos/parametrosGenerales/Generales.service.js");
 
-// ----------------------------------PARTE DE CONVENIOS
-const loadConvenios = async (req, reply) => {
+const createLoader = (serviceMethod) => async (req, reply) => {
   try {
-    const paramatros = req.query;
-    const tenant = req.tenant;
-
-    if (!validarTenant (reply, tenant)) {
-      return;
-    }
-
-    const datos = await getConvenios (tenant.subdominio, paramatros);
-
-    reply.send(datos);
-  } catch (error) {
-    reply.status(500).send(error)
-  }
-};
-
-
-
-// ----------------------------------PARTE DE  ESTADO DE SERVICIOS
-
-
-const loadEstadoServicio = async (req, reply) => {
-  try {
-    const paramatros = req.query;
-    const tenant = req.tenant;
-
-    if (!validarTenant (reply, tenant)) {
-      return;
-    }
-
-    const datos = await getEstadoServicio (tenant.subdominio, paramatros);
-    reply.send(datos);
-  } catch (error) {
-    reply.status(500).send(error)
-  }
-};
-
-// ----------------------------------NUEVOS MÉTODOS
-
-const createLoader = (repositoryMethod) => async (req, reply) => {
-  try {
-    const paramatros = req.query;
+    const parametros = req.query;
     const tenant = req.tenant;
 
     if (!validarTenant(reply, tenant)) {
       return;
     }
 
-    const datos = await repositoryMethod(tenant.subdominio, paramatros);
+    const datos = await serviceMethod(tenant.subdominio, parametros);
     reply.send(datos);
   } catch (error) {
-    reply.status(500).send(error);
+    reply.status(error.statusCode || 500).send(error);
   }
 };
 
 module.exports = {
-  loadConvenios,
-  loadEstadoServicio,
+  loadConvenios: createLoader(getConvenios),
+  loadEstadoServicio: createLoader(getEstadoServicio),
   loadCategorias: createLoader(getCategorias),
   loadTipoServicio: createLoader(getTipoServicio),
   loadDepartamentos: createLoader(getDepartamentos),
   loadAuxilios: createLoader(getAuxilios),
-  loadCategoriasGrupo: createLoader(getCategoriasGrupo)
+  loadCategoriasGrupo: createLoader(getCategoriasGrupo),
 };
