@@ -1,8 +1,6 @@
-const {
-  getDepartamentoSQL,
-  getCiudadSQL,
-} = require("../../database/repositories/regional/regional.repositories");
+
 const { validarTenant } = require("../../helpers/requestValidator");
+const { obtenerDepartamentos, obtenerCiudades } = require("../../services/catalogos/regional.service");
 
 const getDepartamento = async (req, reply) => {
   try {
@@ -12,13 +10,14 @@ const getDepartamento = async (req, reply) => {
     if (!validarTenant(reply, tenant)) {
       return;
     }
-    const datos = await getDepartamentoSQL(tenant.subdominio, parametros);
+    const datos = await obtenerDepartamentos(tenant.subdominio, parametros);
 
     reply.send(datos);
   } catch (error) {
     reply.status(400).send(error);
   }
 };
+
 
 const getCiudad = async (req, reply) => {
   try {
@@ -29,9 +28,9 @@ const getCiudad = async (req, reply) => {
       return;
     }
 
-    const datos = await getCiudadSQL(tenant.subdominio, parametros);
+    const datos = await obtenerCiudades(tenant.subdominio, parametros);
 
-    reply.status(400).send(datos)
+    reply.status(200).send(datos)
 
   } catch (error) {
     reply.status(400).send(error);

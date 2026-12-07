@@ -1,7 +1,8 @@
-const { getIdentificacionSQL } = require("../../database/repositories/identificacion/identificacion.repositories");
 const { validarTenant } = require("../../helpers/requestValidator");
+const { obtenerTiposIdentificacion } = require("../../services/catalogos/tipoidentificacion.service");
 
 const getIdentificacion = async (req, reply) => {
+  
   try {
     const tenant  = req.tenant;
 
@@ -9,7 +10,7 @@ const getIdentificacion = async (req, reply) => {
       return;
     }
 
-   const datos = await getIdentificacionSQL( tenant.subdominio) ;
+   const datos = await obtenerTiposIdentificacion( tenant.subdominio) ;
 
    reply.send(datos);
   } catch (error) {

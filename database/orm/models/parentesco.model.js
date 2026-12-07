@@ -36,7 +36,7 @@ function definirParentesco(sequelize) {
     {
       tableName: "TBLPARENTESCO",
       timestamps: false,
-    }
+    },
   );
 
   // CAMBIARPOR referencia IDPARENTESCO en la misma tabla.
@@ -48,10 +48,10 @@ function definirParentesco(sequelize) {
     as: "parentescoDestino",
   });
 
-  Parentesco.hasMany(Parentesco, {
-    foreignKey: "CAMBIARPOR",
-    sourceKey: "IDPARENTESCO",
-    as: "parentescosRelacionados",
+  Parentesco.belongsTo(Parentesco, {
+    foreignKey: "cambiarpor",
+    targetKey: "idparentesco",
+    as: "parentescoDestino",
   });
 
   return Parentesco;
