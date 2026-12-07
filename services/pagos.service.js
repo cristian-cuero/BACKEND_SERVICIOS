@@ -1,5 +1,5 @@
-const { getTenantModels } = require("../../database/orm/TenantDatabaseManager");
-const { construirFiltros } = require("../../helpers/queryValidator");
+const { getTenantModels } = require("../database/orm/TenantDatabaseManager");
+const { construirFiltros } = require("../helpers/queryValidator");
 
 async function getPagosServicios(subdominio, idscontrato) {
   const { sequelize } = await getTenantModels(subdominio);
