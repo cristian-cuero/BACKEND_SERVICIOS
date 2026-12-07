@@ -12,6 +12,7 @@ const definirAuxilios = require("./auxilios.model");
 const definirCategoriasGrupo = require("./categoriasgrupo.model");
 const definirEjercito = require("./ejercito.model");
 const definirCementerios = require("./cementerios.model");
+const definirCarrozas = require("./carrozas.model");
 
 function registrarModelos(sequelize) {
   const Parentesco = definirParentesco(sequelize);
@@ -28,6 +29,7 @@ function registrarModelos(sequelize) {
   const CategoriasGrupo = definirCategoriasGrupo(sequelize);
   const Ejercito = definirEjercito(sequelize);
   const Cementerios = definirCementerios(sequelize);
+  const Carrozas = definirCarrozas(sequelize);
 
   return {
     sequelize,
@@ -45,6 +47,7 @@ function registrarModelos(sequelize) {
     CategoriasGrupo,
     Ejercito,
     Cementerios,
+    Carrozas,
   };
 }
 
