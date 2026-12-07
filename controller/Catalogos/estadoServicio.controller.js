@@ -1,4 +1,4 @@
-const { getEstadoServiciosSQL } = require("../../database/repositories/estadoServicio/estadoServicio.repositories");
+const { getEstadoServicio } = require("../../services/catalogos/parametrosGenerales/Generales.service");
 const { validarTenant } = require("../../helpers/requestValidator");
 
 const getEstadosServicios = async (req, reply) => {
@@ -9,7 +9,7 @@ const getEstadosServicios = async (req, reply) => {
     if (!validarTenant(reply, tenant)) {
       return;
     }
-    const datos = await getEstadoServiciosSQL(tenant.subdominio, parametros)
+    const datos = await getEstadoServicio(tenant.subdominio, parametros)
     reply.status(200).send(datos)
   } catch (error) {
      reply.status(400).send(error);
