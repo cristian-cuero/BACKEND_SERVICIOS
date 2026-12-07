@@ -1,24 +1,20 @@
-const { getBancosSql } = require("../../database/repositories/bancos/bamcos.repositories");
 const { validarTenant } = require("../../helpers/requestValidator");
+const { getBancos: getBancosService } = require("../../services/catalogos/bancos.service");
 
 const getBancos = async (req, reply) => {
   try {
-    const paramatros = req.query;
+    const parametros = req.query;
     const tenant = req.tenant;
 
     if (!validarTenant(reply, tenant)) {
       return;
     }
 
-    const datos = await getBancosSql(tenant.subdominio , paramatros );
-
-    reply.status(200).send(datos)
+    const datos = await getBancosService(tenant.subdominio, parametros);
+    reply.status(200).send(datos);
   } catch (error) {
- console.log('error :>> ', error);
-    reply.status(400).send(error)
+    reply.status(error.statusCode || 500).send(error);
   }
 };
 
-module.exports ={
-    getBancos
-}
+module.exports = { getBancos };
