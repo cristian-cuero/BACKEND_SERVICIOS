@@ -91,7 +91,13 @@ async function getDepartamentos(subdominio, parametros = {}) {
 }
 
 async function getAuxilios(subdominio, parametros = {}) {
-  return consultarCatalogoRaw(subdominio, parametros, "TBLAUXILIOSF", "AUXILIO ASC");
+  const { Auxilios } = await getTenantModels(subdominio);
+  const where = construirFiltros(parametros, Auxilios);
+
+  return Auxilios.findAll({
+    where,
+    order: [["auxilio", "ASC"]],
+  });
 }
 
 async function getCategoriasGrupo(subdominio, parametros = {}) {
