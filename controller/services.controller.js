@@ -2,7 +2,7 @@ const {
   loadFallecidos,
   loadFallecidosByParam,
   loadPrestacionQuery,
-} = require("../database/repositories/Fallecidos/fallecidos.repositories");
+} = require("../services/fallecidos.service");
 const { validarTenant } = require("../helpers/requestValidator");
 const { crearOrden } = require("../services/ordenServicio.service");
 
@@ -76,7 +76,7 @@ async function loadPrestacion(req, reply) {
       return;
     }
 
-    prestacion = await loadPrestacionQuery(tenant.subdominio, id); // Llamar a la función loadPrestacion con el pool dinámico
+    const prestacion = await loadPrestacionQuery(tenant.subdominio, id);
 
     return reply.status(200).send(prestacion);
   } catch (error) {
