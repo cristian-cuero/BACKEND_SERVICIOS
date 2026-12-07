@@ -1,47 +1,42 @@
-const {
-  pagosContrato,
-} = require("../database/repositories/pagos/pagos.repositories");
 const { validarTenant } = require("../helpers/requestValidator");
 const {
-  getTipoPagosSQL,
-} = require("../database/repositories/pagos/tipopagos.repositories");
+  getPagosServicios: getPagosServiciosService,
+  getTipoPagos: getTipoPagosService,
+} = require("../services/pagos.service");
 
 async function loadPagosServicios(req, reply) {
   try {
-    const { idscontrato } = req.params; // Obtener el ID de la prestación de los parámetros de la consulta
-    const tenant = req.tenant; // Obtener tenant del request
+    const { idscontrato } = req.params;
+    const tenant = req.tenant;
 
-    // validamos que sea un tenant valido
     if (!validarTenant(reply, tenant)) {
       return;
     }
-    const pagos = await pagosContrato(tenant.subdominio, idscontrato); // Llamar a la función loadPagosServicios con el ID de la prestación
-    reply.send(pagos); // Enviar la respuesta con los pagos obtenidos
+
+    const pagos = await getPagosServiciosService(tenant.subdominio, idscontrato);
+    reply.send(pagos);
   } catch (error) {
-    reply.status(400).send(error);
+    reply.status(error.statusCode || 500).send(error);
   }
 }
 
-//cagar El Tipo De Pago
-
 async function loadTipopagos(req, reply) {
   try {
-    const parametros = req.query; // Obtener el ID de la prestación de los parámetros de la consulta
-    const tenant = req.tenant; // Obtener tenant del request
+    const parametros = req.query;
+    const tenant = req.tenant;
 
-    if (!validarTenant(tenant, reply)) {
+    if (!validarTenant(reply, tenant)) {
       return;
     }
 
-    const datos = await getTipoPagosSQL(tenant.subdominio, parametros);
-
+    const datos = await getTipoPagosService(tenant.subdominio, parametros);
     reply.send(datos);
   } catch (error) {
-    reply.status(400).send(error);
+    reply.status(error.statusCode || 500).send(error);
   }
 }
 
 module.exports = {
   loadPagosServicios,
-  loadTipopagos
+  loadTipopagos,
 };
