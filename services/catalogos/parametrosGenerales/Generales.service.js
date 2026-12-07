@@ -41,7 +41,13 @@ async function consultarCatalogoRaw(subdominio, parametros, tabla, orden) {
 }
 
 async function getConvenios(subdominio, parametros = {}) {
-  return consultarCatalogoRaw(subdominio, parametros, "TBLCONEVIOS", "CONVENIO ASC");
+  const { Convenios } = await getTenantModels(subdominio);
+  const where = construirFiltros(parametros, Convenios);
+
+  return Convenios.findAll({
+    where,
+    order: [["convenio", "ASC"]],
+  });
 }
 
 async function getEstadoServicio(subdominio, parametros = {}) {
