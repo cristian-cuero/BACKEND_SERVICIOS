@@ -70,6 +70,7 @@ async function getTenantModels(subdominio) {
       database: config.database,
       user: config.user,
       password: config.password,
+      encoding: process.env.TENANT_ORM_ENCODING || "NONE",
       max: POOL_MAX,
       min: 0,
       cacheStatements: true,
