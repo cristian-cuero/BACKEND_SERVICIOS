@@ -1,6 +1,4 @@
-const {
-  getCategoriasSql,
-} = require("../../database/repositories/Categorias/categorias.Repositories");
+const { getCategorias } = require("../../services/catalogos/parametrosGenerales/Generales.service");
 const { validarTenant } = require("../../helpers/requestValidator");
 
 async function getCategorias(req, reply) {
@@ -11,7 +9,7 @@ async function getCategorias(req, reply) {
     if (!validarTenant(reply, tenant)) {
       return;
     }
-    const datos = await getCategoriasSql(tenant.subdominio, parametros);
+    const datos = await getCategorias(tenant.subdominio, parametros);
 
     reply.status(200).send(datos);
   } catch (error) {
