@@ -1,7 +1,5 @@
-const {
-  getEjercitoSql,
-} = require("../../database/repositories/Ejercito/ejercito.Repositories");
 const { validarTenant } = require("../../helpers/requestValidator");
+const { getEjercito: getEjercitoService } = require("../../services/catalogos/ejercito.service");
 
 async function getEjercito(req, reply) {
   try {
@@ -11,11 +9,11 @@ async function getEjercito(req, reply) {
     if (!validarTenant(reply, tenant)) {
       return;
     }
-    const datos = await getEjercitoSql(tenant.subdominio, parametros);
 
+    const datos = await getEjercitoService(tenant.subdominio, parametros);
     reply.status(200).send(datos);
   } catch (error) {
-    reply.status(400).send(error);
+    reply.status(error.statusCode || 500).send(error);
   }
 }
 
