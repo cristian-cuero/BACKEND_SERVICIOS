@@ -2,7 +2,7 @@
 // Capa de Lógica de Negocio - Orquesta validaciones, helpers y repositorios
 
 const { insertarOrdenServicio, generarIdContrato } = require("../database/repositories/OrdenServicio/ordenServicio.repositories");
-const { loadFallecidosByParam } = require("../database/repositories/Fallecidos/fallecidos.repositories");
+const { loadFallecidosByParam } = require("./fallecidos.service");
 const { validarOrden } = require("../helpers/validarOrden");
 const { preprocesarOrden } = require("../helpers/preprocesarOrden");
 
